@@ -72,7 +72,7 @@ make
 wget https://data.pjreddie.com/files/yolov3.weights
 # Run container
 # docker run --rm -d --name=backend -p 8000:8000 python-1
-docker run --rm -d --name=backend -p 8000:8000 -v $(pwd):"/home/ia_model/darknet" python-1
+docker run -d --name=backend -p 8000:8000 -v $(pwd):"/home/ia_model/darknet" python-1
 
 # Front-End
 cd ~
@@ -100,7 +100,7 @@ echo ".env file created successfully with public IP: $PUBLIC_IP"
 ## end set .env ##
 
 docker build . -t node-1
-docker run --rm -d --name="front-end" -p 3000:3000 node-1
+docker run -d --name="front-end" -p 3000:3000 node-1
 
 # End time
 echo "End time: $(date "+%H:%M:%S")" > ~/end_time.txt
