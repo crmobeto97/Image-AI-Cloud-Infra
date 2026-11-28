@@ -3,7 +3,7 @@ resource "aws_internet_gateway" "main" {
 
   tags = merge(
     {
-      Name        = "${var.resource_prefix}-internet-gateway"
+      Name = "${var.resource_prefix}-internet-gateway"
     },
     var.tags
   )

@@ -26,42 +26,42 @@ variable "resource_prefix" {
 #### EBS Variables ####
 
 variable "volume_size_1" {
-    description = "Storage size for EBS Volume 1 "
-    type        = number
+  description = "Storage size for EBS Volume 1 "
+  type        = number
 }
 
 #### Instances Variables ####
 
 variable "instance_type" {
-  description   = "Instances compute type"
-  type          = string
+  description = "Instances compute type"
+  type        = string
 }
 
 variable "iam_instance_profile" {
-  description   = "instances iam role (instances permisions)"
-  type          = string
+  description = "instances iam role (instances permisions)"
+  type        = string
 }
 
 variable "key_name" {
-  description   = "The Key Pair for ssh Instanaces access"
-  type          = string
+  description = "The Key Pair for ssh Instanaces access"
+  type        = string
 }
 
 variable "private_ip" {
-  description   = "private ip"
-  type          = string
+  description = "private ip"
+  type        = string
 }
 
 variable "public_subnet_ids" {
- type           = list(string)
- description    = "IDs of the subnets"
+  type        = list(string)
+  description = "IDs of the subnets"
 }
 
 variable "security_groups_ids" {
- type           = list(string)
- description    = "IDs of Security Groups"
+  type        = list(string)
+  description = "IDs of Security Groups"
 }
 
 variable "user_data" {
-  description   = "command run ec2 when 1st start"
+  description = "command run ec2 when 1st start"
 }
