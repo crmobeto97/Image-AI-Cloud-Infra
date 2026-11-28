@@ -60,7 +60,7 @@ echo "Done!"
 
 # Backend
 cd ~/Image-AI-Backend/src/
-docker build . -t python-1
+docker build --build-arg PYTHON_VERSION="$(cat ../.python-version)" . -t python-1
 ### Run model in local volume/host ###
 cd ia_model/
 git clone https://github.com/pjreddie/darknet
@@ -76,8 +76,8 @@ docker run -d --name=backend -p 8000:8000 -v $(pwd):"/home/ia_model/darknet" pyt
 
 # Front-End
 cd ~
-git clone https://github.com/crmobeto97/Image-IA-UI
-cd Image-IA-UI/
+git clone https://github.com/crmobeto97/Image-AI-UI.git
+cd Image-AI-UI/
 
 ## set .env for front-end ##
 # Get the public IP from EC2 instance metadata
@@ -99,7 +99,7 @@ echo ".env file created successfully with public IP: $PUBLIC_IP"
 
 ## end set .env ##
 
-docker build . -t node-1
+docker build --build-arg NODE_VERSION="$(cat .nvmrc)" . -t node-1
 docker run -d --name="front-end" -p 3000:3000 node-1
 
 # End time
