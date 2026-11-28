@@ -7,7 +7,7 @@ resource "aws_subnet" "public" {
 
   tags = merge(
     {
-      Name        = "${var.resource_prefix}-public-subnet-${count.index}"
+      Name = "${var.resource_prefix}-public-subnet-${count.index}"
     },
     var.tags
   )
@@ -27,7 +27,7 @@ resource "aws_subnet" "db" {
 
   tags = merge(
     {
-      Name        = "${var.resource_prefix}-db-subnet-${count.index}"
+      Name = "${var.resource_prefix}-db-subnet-${count.index}"
     },
     var.tags
   )

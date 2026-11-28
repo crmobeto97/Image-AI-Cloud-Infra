@@ -1,0 +1,20 @@
+version: 2
+
+# Every ecosystem lands in ONE weekly pull request (minor, patch and major together),
+# so the dependency refresh is reviewed and tested as a single change.
+# The Terraform tooling image (Dockerfile) is not tracked.
+multi-ecosystem-groups:
+  all-dependencies:
+    target-branch: develop
+    schedule:
+      interval: weekly
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: all-dependencies
+  - package-ecosystem: terraform
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: all-dependencies
