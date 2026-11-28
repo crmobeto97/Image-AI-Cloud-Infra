@@ -76,8 +76,8 @@ docker run -d --name=backend -p 8000:8000 -v $(pwd):"/home/ia_model/darknet" pyt
 
 # Front-End
 cd ~
-git clone https://github.com/crmobeto97/Image-IA-UI
-cd Image-IA-UI/
+git clone https://github.com/crmobeto97/Image-AI-UI.git
+cd Image-AI-UI/
 
 ## set .env for front-end ##
 # Get the public IP from EC2 instance metadata
