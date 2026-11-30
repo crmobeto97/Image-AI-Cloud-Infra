@@ -3,7 +3,7 @@ resource "aws_route_table" "public" {
 
   tags = merge(
     {
-      Name        = "${var.resource_prefix}-public-route-table"
+      Name = "${var.resource_prefix}-public-route-table"
     },
     var.tags
   )
@@ -20,14 +20,14 @@ resource "aws_route_table" "db" {
 
   tags = merge(
     {
-      Name        = "${var.resource_prefix}--db-route-table"
+      Name = "${var.resource_prefix}--db-route-table"
     },
     var.tags
   )
 }
 
 resource "aws_route" "db" {
-  count = var.create_nat_gateway ? 1 : 0
+  count                  = var.create_nat_gateway ? 1 : 0
   route_table_id         = aws_route_table.db.id
   destination_cidr_block = var.destination_cidr_block
   nat_gateway_id         = aws_nat_gateway.main[count.index].id

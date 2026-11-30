@@ -1,95 +1,93 @@
 # Image-AI-Cloud-Infra
 
-this project is for create for Cloud Infraestructure (Cloud Services) to Image Models input AI
+Terraform configuration for the AWS infrastructure of Image-AI: network (VPC, subnets, routing, NACLs, security group) and EC2 instances whose user data deploys [Image-AI-Backend](https://github.com/crmobeto97/Image-AI-Backend) and [Image-AI-UI](https://github.com/crmobeto97/Image-AI-UI).
 
-## Technology Stack
+## Table of contents
 
-Tecnologies used in the project (including cloud platform)
+- [Tech stack](#tech-stack)
+- [Project structure](#project-structure)
+- [Configuration](#configuration)
+- [Quick start](#quick-start)
+- [Documentation](#documentation)
+- [License](#license)
 
-1. Ubuntu
-1. Docker
-1. Terraform
+---
 
-## Project Structure
+## Tech stack
+
+Terraform (HashiCorp AWS provider) · AWS (VPC, EC2, EBS, NAT gateway, VPC endpoints, SSM) · Docker (tooling image with Terraform and the AWS CLI) · Bash (EC2 user data).
+
+## Project structure
 
 ```
-
+Image-AI-Cloud-Infra/
+├── modules/
+│   ├── network/        # VPC, subnets, routes, NACLs, NAT, endpoints, security group
+│   └── compute/        # EC2 instances and EBS volume
+├── tf_templates/
+│   ├── userdata.sh     # EC2 bootstrap: Docker, SSM agent, backend and UI containers
+│   └── review-ssm-init.md
+├── main.tf             # provider, locals and module wiring
+├── variables.tf        # root variables
+└── Dockerfile          # tooling image
 ```
 
-## Environment Variable
+Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+## Configuration
 
+Variable values go in an **untracked** variables file per environment, for example `vars/0-dev/terraform.tfvars` (`*.tfvars` is ignored by git). The list of variables and what each one does: [docs/CONFIGURATION.md](docs/CONFIGURATION.md). AWS credentials come from the environment of the tooling container, never from the repository.
 
-### Quick Start
+Each environment is a Terraform workspace (`dev`, `qa`, `stg`, `prod`); its name feeds the tags and the resource prefix.
 
-1.  Create the network follow  [README.md](https://github.com/crmobeto97/Image-AI-Backend/blob/main/network/README.md ) in [network](https://github.com/crmobeto97/Image-AI-Backend/tree/main/network)
+## Quick start
 
-    1.  Enter in  [network](https://github.com/crmobeto97/Image-AI-Backend/tree/main/network)
-    1.  Run script [create_docker_network.sh](https://github.com/crmobeto97/Image-AI-Backend/blob/main/network/create_docker_network.sh) 
+1. Build the tooling image:
 
-    if you creatred before only run in your terminal
+   ```bash
+   docker build . -t terraform-1
+   ```
 
-    1. network_name="image-ia"
-    
-1.  Build and Run Terraform container
-    1.  Build insided root folder with the command:
-        ```bash
-        docker build . -t terraform-1
-        
-        o
-        
-        docker build --no-cache . -t terraform-1
-        ```
-    1.  Run the Container App:
-        *   For interactive terminal session with the host local files (for modification and test in real team, not need re-build) run
-            Linux
-            ```bash
-            $ docker run -it --rm --name=infra --network $network_name --ip 10.0.0.4 -v $(pwd):"/home/realtime" terraform-1 bash
-            ```
-            PowerShell
-            ```bash
-            $ docker run -it --rm --name=infra --network "image-ia" --ip "10.0.0.4" -v ${PWD}:"/home/realtime" terraform-1 bash
-            ```
+2. Open a shell with the repository mounted (AWS credentials must be available inside, for example with `aws configure`):
 
-            or
+   ```bash
+   docker run -it --rm --name infra -v "$(pwd)":/home/realtime terraform-1 bash
+   ```
 
-            ```bash
-            $ docker run -it \
-                --rm \
-                --name infra \
-                --network $network_name \
-                --ip 10.0.0.4 \
-                -v $(pwd):"/home/realtime" \
-                terraform-1 bash
-            ```
-            For run the application inside the terminal run:
+3. Inside the container:
 
-            ```bash
-            cd ../realtime
-            terraform init
-            terraform workspace new dev
-            terraform workspace select dev
-            terraform plan  -var-file=./vars/0-dev/terraform.tfvars
-            terraform apply --auto-approve  -var-file=./vars/0-dev/terraform.tfvars
-            ```
+   ```bash
+   cd /home/realtime
+   terraform init
+   terraform workspace new dev
+   terraform workspace select dev
+   terraform plan -var-file=./vars/0-dev/terraform.tfvars
+   ```
 
-        *   For non interactive run
+4. Apply only after reviewing the plan (this creates real AWS resources):
 
-            ```bash
-            docker run --rm -d --name=infra -p 8000:8000 terraform-1
-            ```
+   ```bash
+   terraform apply -var-file=./vars/0-dev/terraform.tfvars
+   ```
 
-        flags:
+The first instance deploys the backend (port 8000) and the UI (port 3000) on boot. Full procedure, smoke test and rollback: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-        * `--rm`&nbsp;&nbsp;&nbsp;&nbsp;    Erase the docker after stop
-        * `-d`&nbsp;&nbsp;&nbsp;&nbsp;      Run container in background and print container ID
-        * `-it`&nbsp;&nbsp;&nbsp;&nbsp;      Interactive session
-        * `--name`&nbsp;&nbsp;&nbsp;&nbsp;   Containers name
-        * `-p`&nbsp;&nbsp;&nbsp;&nbsp;       Publish a container's port(s) to the host (e.g., `-p <host port>:<container port>`)
+Flags: `--rm` removes the container when it stops, `-it` opens an interactive session, `--name` names the container, `-v <host>:<container>` mounts a folder. More: [docker container run](https://docs.docker.com/reference/cli/docker/container/run/#options).
 
+## Documentation
 
-        more information flags in [docker container run options](https://docs.docker.com/reference/cli/docker/container/run/#options) 
-    
+- [AGENTS.md](AGENTS.md): working rules (read first)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Commands](docs/COMMANDS.md)
+- [Configuration](docs/CONFIGURATION.md)
+- [Testing](docs/TESTING.md)
+- [Deployment](docs/DEPLOYMENT.md)
+- [Security](docs/SECURITY.md)
+- [Troubleshooting](docs/TROUBLESHOOTING.md)
+- [Decisions](docs/DECISIONS.md)
+- [Changelog](docs/CHANGELOG.md)
+- [Status](docs/STATUS.md)
 
-<!-- Bibliografy -->
-[1]: https://example          "example documentation"
+## License
+
+[MIT](LICENSE)
