@@ -42,16 +42,16 @@ docker run --rm -v "$PWD":/w:ro -w /w python:3.12-slim python -m unittest discov
 
 ### 4.2 Format, init and validate
 
-From the repository root, with the official image (no AWS credentials needed):
+From the repository root, with the tooling image built from this repository ([COMMANDS §3.1](COMMANDS.md#31-build-the-tooling-image)); no AWS credentials needed. During the Terraform supply-chain freeze do not use a `hashicorp/terraform` image: its Terraform is not checked against `terraform_SHA256SUMS`.
 
 ```bash
-docker run --rm -v "$PWD":/w:ro -w /w hashicorp/terraform:latest fmt -check -recursive
+docker run --rm -v "$PWD":/w:ro -w /w terraform-1 terraform fmt -check -recursive
 ```
 
-`init` writes `.terraform/`, so run it and `validate` on a copy of the tracked files or inside the tooling container ([COMMANDS §4](COMMANDS.md#4-tests-and-qa)):
+`init` writes `.terraform/`, so run it and `validate` on a copy of the tracked files or inside the tooling container ([COMMANDS §4](COMMANDS.md#4-tests-and-qa)). ⚠️ Supply-chain freeze ([AGENTS.md §7.1](../AGENTS.md#71-terraform-supply-chain-freeze)): `init` always with `-lockfile=readonly` and never with `-upgrade`; it fails instead of changing the committed `.terraform.lock.hcl`.
 
 ```bash
-terraform init -backend=false -input=false
+terraform init -backend=false -input=false -lockfile=readonly
 terraform validate
 ```
 

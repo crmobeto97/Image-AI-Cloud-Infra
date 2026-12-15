@@ -42,7 +42,7 @@ Each environment is a Terraform workspace (`dev`, `qa`, `stg`, `prod`); its name
 
 ## Quick start
 
-1. Build the tooling image:
+1. Build the tooling image (the build downloads Terraform 1.17.2 and fails unless it matches `terraform_SHA256SUMS`):
 
    ```bash
    docker build . -t terraform-1
@@ -54,11 +54,11 @@ Each environment is a Terraform workspace (`dev`, `qa`, `stg`, `prod`); its name
    docker run -it --rm --name infra -v "$(pwd)":/home/realtime terraform-1 bash
    ```
 
-3. Inside the container:
+3. Inside the container. ⚠️ **Terraform supply-chain freeze** ([AGENTS.md §7.1](AGENTS.md#71-terraform-supply-chain-freeze)): always run `terraform init -lockfile=readonly`, so Terraform installs only the provider versions and hashes in the committed `.terraform.lock.hcl`; never add `-upgrade` nor delete or edit the lock without the owner's approval.
 
    ```bash
    cd /home/realtime
-   terraform init
+   terraform init -lockfile=readonly
    terraform workspace new dev
    terraform workspace select dev
    terraform plan -var-file=./vars/0-dev/terraform.tfvars

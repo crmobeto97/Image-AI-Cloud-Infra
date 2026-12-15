@@ -140,7 +140,7 @@ Source: [README — Quick start](../README.md#quick-start)
 
 ### 3.1 Build the tooling image
 
-Build the Terraform + AWS CLI image.
+Build the Terraform + AWS CLI image; the build fails unless the Terraform zip matches `terraform_SHA256SUMS`.
 
 ```bash
 docker build . -t terraform-1
@@ -178,10 +178,16 @@ Check the formatting of every Terraform file.
 terraform fmt -check -recursive
 ```
 
-Initialize providers and modules without touching the state backend.
+Or check the formatting from the host with the tooling image (never a `hashicorp/terraform` image during the freeze).
 
 ```bash
-terraform init -backend=false -input=false
+docker run --rm -v "$PWD":/w:ro -w /w terraform-1 terraform fmt -check -recursive
+```
+
+⚠️ Initialize providers and modules without touching the state backend, only from the committed lock (supply-chain freeze, [AGENTS.md §7.1](../AGENTS.md#71-terraform-supply-chain-freeze): never `-upgrade`).
+
+```bash
+terraform init -backend=false -input=false -lockfile=readonly
 ```
 
 Validate the configuration.
@@ -196,10 +202,10 @@ terraform validate
 
 Source: [DEPLOYMENT.md](DEPLOYMENT.md)
 
-Initialize the working directory.
+⚠️ Initialize the working directory only from the committed lock (supply-chain freeze, [AGENTS.md §7.1](../AGENTS.md#71-terraform-supply-chain-freeze): never `-upgrade`).
 
 ```bash
-terraform init
+terraform init -lockfile=readonly
 ```
 
 Select the environment workspace (create it once with `terraform workspace new dev`).
