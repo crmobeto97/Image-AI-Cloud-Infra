@@ -9,11 +9,22 @@ RUN apt-get -y update
 RUN apt-get -y upgrade
 RUN apt-get install -y tzdata gpg gnupg2 wget lsb-release curl nano unzip
 
-# from https://developer.hashicorp.com/terraform/install 
-RUN wget -O- https://apt.releases.hashicorp.com/gpg | gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
-RUN echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" | tee /etc/apt/sources.list.d/hashicorp.list
-RUN apt-get -y update
-RUN apt-get install -y terraform
+# Terraform: the official zip from releases.hashicorp.com, verified against the checksums
+# committed in terraform_SHA256SUMS. The build fails if the hash does not match.
+# Supply-chain freeze: never install it from the HashiCorp apt repository or without a
+# pinned checksum (AGENTS.md section 7.1, docs/SECURITY.md).
+ARG TERRAFORM_VERSION=1.17.2
+ARG TARGETARCH
+COPY terraform_SHA256SUMS /tmp/terraform_SHA256SUMS
+RUN set -eu; \
+    arch="${TARGETARCH:-amd64}"; \
+    zip="terraform_${TERRAFORM_VERSION}_linux_${arch}.zip"; \
+    cd /tmp; \
+    curl -fsSLo "$zip" "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/${zip}"; \
+    grep " ${zip}\$" terraform_SHA256SUMS | sha256sum -c -; \
+    unzip -o "$zip" terraform -d /usr/local/bin; \
+    rm -f "$zip" terraform_SHA256SUMS; \
+    terraform version
 
 # instalar cli AWS
 # RUN snap install aws-cli --classic
