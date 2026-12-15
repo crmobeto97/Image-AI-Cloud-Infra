@@ -1,4 +1,4 @@
-# Project checks: Terraform formatting and validation.
+# Project checks: supply-chain pins, Terraform formatting and validation.
 # No AWS credentials are used: init runs without a backend and validate is offline.
 # Supply-chain freeze (AGENTS.md section 7.1): Terraform comes from the checksums in
 # terraform_SHA256SUMS and init only reads the committed lock file. Do not replace the
@@ -27,6 +27,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Supply-chain pins test
+        run: python3 -m unittest discover -s tests -v
 
       - name: Install Terraform (checksum-verified)
         run: |

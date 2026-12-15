@@ -8,7 +8,7 @@
 |-------|----------|-----------------|
 | Day-to-day work | [§2](#2-day-to-day-work) | [AGENTS.md §1.3](../AGENTS.md#13-git-flow) |
 | Tooling container | [§3](#3-run-locally) | [README](../README.md#quick-start) |
-| Format and validate | [§4](#4-tests-and-qa) | [TESTING.md](TESTING.md#4-how-to-run) |
+| Supply-chain test, format and validate | [§4](#4-tests-and-qa) | [TESTING.md](TESTING.md#4-how-to-run) |
 | Plan and apply | [§5](#5-deploy) | [DEPLOYMENT.md](DEPLOYMENT.md) |
 | Troubleshooting | [§6](#6-troubleshooting) | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) |
 
@@ -165,6 +165,12 @@ cd /home/realtime
 ## 4. Tests and QA
 
 Source: [TESTING.md](TESTING.md#4-how-to-run)
+
+Run the supply-chain pins test (Python standard library only, no Terraform needed).
+
+```bash
+python3 -m unittest discover -s tests -v
+```
 
 Check the formatting of every Terraform file.
 

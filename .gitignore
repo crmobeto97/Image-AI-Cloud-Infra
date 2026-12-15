@@ -50,3 +50,7 @@ terraform.rc
 *.tfvars.json
 *.tfstate
 *.tfstate.*
+
+# Python bytecode (tests/)
+__pycache__/
+*.pyc
