@@ -65,9 +65,12 @@ Image-AI-Cloud-Infra/
 ├── modules/
 │   ├── network/        # VPC, subnets, routes, NACLs, NAT, endpoints, security group
 │   └── compute/        # EC2 instances and EBS volume
+├── tests/              # supply-chain pins regression test (Python unittest)
 ├── tf_templates/       # EC2 user data (userdata.sh) and SSM/cloud-init notes
-├── main.tf             # provider, locals and module wiring
+├── main.tf             # Terraform and provider pins, provider, locals and module wiring
 ├── variables.tf        # root variables (values come from an untracked *.tfvars file)
+├── .terraform.lock.hcl # committed provider lock (hashes of the pinned AWS provider)
+├── terraform_SHA256SUMS # official checksums of the pinned Terraform release
 ├── Dockerfile          # Terraform + AWS CLI tooling image
 ├── AGENTS.md
 ├── CLAUDE.md
@@ -82,14 +85,14 @@ Image-AI-Cloud-Infra/
 |------|-------|
 | Day-to-day Git flow | [docs/COMMANDS.md §2](docs/COMMANDS.md#2-day-to-day-work) |
 | Tooling container | [docs/COMMANDS.md §3](docs/COMMANDS.md#3-run-locally) |
-| fmt and validate | [docs/COMMANDS.md §4](docs/COMMANDS.md#4-tests-and-qa) |
+| Supply-chain test, fmt and validate | [docs/COMMANDS.md §4](docs/COMMANDS.md#4-tests-and-qa) |
 | Plan and apply | [docs/COMMANDS.md §5](docs/COMMANDS.md#5-deploy) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 
 All checks must pass before merging into `develop`. Rules: [docs/TESTING.md](docs/TESTING.md).
 
 ## 6. Code style
 
-- Language / version: Terraform (HashiCorp AWS provider); the CI uses the latest Terraform release.
+- Language / version: Terraform **1.17.2** (`required_version = "= 1.17.2"`, checksums in `terraform_SHA256SUMS`) with the HashiCorp AWS provider **6.74.0** (`version = "= 6.74.0"`, hashes in the committed `.terraform.lock.hcl`). The tooling image and CI install exactly that Terraform release, verified by checksum ([§7.1](#71-terraform-supply-chain-freeze)).
 - Formatter: `terraform fmt -recursive`; `terraform fmt -check -recursive` must pass.
 - Naming: resources named with `local.resource_prefix` (`<application tag>-<workspace>`); variables in `snake_case` with a `description`.
 - Shell (`tf_templates/userdata.sh`): it is rendered with `templatefile`, so never use `${...}` for shell variables there; use `$VAR` or `$(...)`.
@@ -100,6 +103,26 @@ All checks must pass before merging into `develop`. Rules: [docs/TESTING.md](doc
 - `terraform apply` changes real AWS resources: run it only with explicit approval.
 - The user data deploys `main` of the UI and backend; release this repository before (or with) a UI/backend release that changes how their images are built ([DEPLOYMENT](docs/DEPLOYMENT.md)).
 - Terraform commands run inside the tooling container or a background agent, never against AWS from CI.
+
+### 7.1 Terraform supply-chain freeze
+
+**Terraform supply-chain freeze: HashiCorp release-key incident (2026-12-05).** On 2026-12-05 HashiCorp detected malicious activity in its CI systems ([HCSEC-2026-64](https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-9-2026/78844)). HashiCorp recommends pinning Terraform dependencies with lock files, getting providers through official channels and temporarily avoiding automated upgrades of Terraform, providers and other HashiCorp software; its overall investigation is not closed. A third-party analysis ([Aikido](https://aikido.dev/blog/stolen-hashicorp-release-keys-users-at-risk)) reports that release-signing secrets were likely exposed. Details and what changed: [docs/SECURITY.md §5](docs/SECURITY.md#5-terraform-supply-chain-freeze-hcsec-2026-64).
+
+**Until HashiCorp publishes its official all-clear, do not run any of these without explicit approval from the repository owner:**
+
+- `terraform init -upgrade`, `terraform get -update`, `terraform providers lock`, `terraform providers mirror`;
+- `terraform init` without the committed `.terraform.lock.hcl` (CI always uses `-lockfile=readonly`);
+- deleting or hand-editing `.terraform.lock.hcl`; changing `required_version` or `required_providers`;
+- installing or upgrading Terraform, Vault, Consul, Packer or any HashiCorp CLI (`apt` from `apt.releases.hashicorp.com`, `brew upgrade`, `tfenv`/`tfswitch install latest`, `hashicorp/setup-terraform` or a `hashicorp/terraform` Docker image with a new or `latest` version);
+- rebuilding images that install HashiCorp tools without a pinned checksum;
+- merging Dependabot/Renovate bumps of `hashicorp/*` providers, `hashicorp/setup-terraform` or Terraform;
+- `terraform login` or any new HCP Terraform token.
+
+**Allowed:** `terraform init -lockfile=readonly` with the committed lock, `terraform fmt`, `validate`, `test` and `plan`.
+
+**Approved exceptions** use only versions published before 2026-12-05, with hashes cross-checked against values recorded before that date.
+
+**Pins** (kept in sync by `tests/test_supply_chain.py`): Terraform 1.17.2 in `terraform_SHA256SUMS`, the `Dockerfile` (`ARG TERRAFORM_VERSION`) and `required_version`; AWS provider 6.74.0 in `required_providers` and `.terraform.lock.hcl`. The freeze ends with the closing criterion in [docs/SECURITY.md §5.5](docs/SECURITY.md#55-closing-criterion).
 
 ## 8. End of task
 

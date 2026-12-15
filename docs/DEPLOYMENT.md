@@ -16,7 +16,7 @@ One Terraform workspace per environment: `dev`, `qa`, `stg`, `prod` (names in `e
 ## 4. Deploy
 
 1. Build and open the tooling container ([COMMANDS §3](COMMANDS.md#3-run-locally)) with AWS credentials available in it.
-2. `terraform init`, then `terraform workspace select <env>` (`terraform workspace new <env>` the first time).
+2. `terraform init -lockfile=readonly`, then `terraform workspace select <env>` (`terraform workspace new <env>` the first time). ⚠️ Terraform supply-chain freeze ([AGENTS.md §7.1](../AGENTS.md#71-terraform-supply-chain-freeze)): `init` only with the committed `.terraform.lock.hcl`; never `-upgrade` nor a deleted or edited lock without the owner's approval.
 3. `terraform plan -var-file=./vars/<n>-<env>/terraform.tfvars` and review the plan.
 4. ⚠️ `terraform apply -var-file=./vars/<n>-<env>/terraform.tfvars` (explicit approval required).
 

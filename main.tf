@@ -1,3 +1,16 @@
+# Exact pins (supply-chain freeze, AGENTS.md section 7.1): change them only together with
+# terraform_SHA256SUMS, the Dockerfile and the committed .terraform.lock.hcl.
+terraform {
+  required_version = "= 1.17.2"
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "= 6.74.0"
+    }
+  }
+}
+
 provider "aws" {
   region = var.region
 }
