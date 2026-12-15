@@ -1,5 +1,8 @@
 # Project checks: Terraform formatting and validation.
 # No AWS credentials are used: init runs without a backend and validate is offline.
+# Supply-chain freeze (AGENTS.md section 7.1): Terraform comes from the checksums in
+# terraform_SHA256SUMS and init only reads the committed lock file. Do not replace the
+# install step with hashicorp/setup-terraform nor add -upgrade to init.
 
 name: CI
 
@@ -25,14 +28,32 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Terraform
-        uses: hashicorp/setup-terraform@v3
+      - name: Install Terraform (checksum-verified)
+        run: |
+          set -euo pipefail
+          version=$(sed -nE 's/^[0-9a-f]{64}  terraform_([0-9]+[.][0-9]+[.][0-9]+)_linux_[a-z0-9]+[.]zip$/\1/p' terraform_SHA256SUMS | sort -u)
+          if [ -z "$version" ] || [ "$(printf '%s\n' "$version" | wc -l)" -ne 1 ]; then
+            echo "::error::terraform_SHA256SUMS must list exactly one Terraform version"
+            exit 1
+          fi
+          case "$RUNNER_ARCH" in
+            X64) arch=amd64 ;;
+            ARM64) arch=arm64 ;;
+            *) echo "::error::unsupported runner architecture: $RUNNER_ARCH"; exit 1 ;;
+          esac
+          zip="terraform_${version}_linux_${arch}.zip"
+          curl -fsSLo "$RUNNER_TEMP/$zip" "https://releases.hashicorp.com/terraform/${version}/${zip}"
+          grep " ${zip}\$" terraform_SHA256SUMS | (cd "$RUNNER_TEMP" && sha256sum -c -)
+          mkdir -p "$RUNNER_TEMP/terraform-bin"
+          unzip -o -q "$RUNNER_TEMP/$zip" terraform -d "$RUNNER_TEMP/terraform-bin"
+          echo "$RUNNER_TEMP/terraform-bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/terraform-bin/terraform" version
 
       - name: Check formatting
         run: terraform fmt -check -recursive
 
-      - name: Init without backend
-        run: terraform init -backend=false -input=false
+      - name: Init without backend (read-only lock)
+        run: terraform init -backend=false -input=false -lockfile=readonly
 
       - name: Validate
         run: terraform validate
