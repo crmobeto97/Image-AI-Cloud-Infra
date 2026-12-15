@@ -15,7 +15,7 @@ Terraform configuration for the AWS infrastructure of Image-AI: network (VPC, su
 
 ## Tech stack
 
-Terraform (HashiCorp AWS provider) · AWS (VPC, EC2, EBS, NAT gateway, VPC endpoints, SSM) · Docker (tooling image with Terraform and the AWS CLI) · Bash (EC2 user data).
+Terraform 1.17.2 (HashiCorp AWS provider 6.74.0, exact pins during the [supply-chain freeze](docs/SECURITY.md#5-terraform-supply-chain-freeze-hcsec-2026-64)) · AWS (VPC, EC2, EBS, NAT gateway, VPC endpoints, SSM) · Docker (tooling image with Terraform and the AWS CLI) · Bash (EC2 user data).
 
 ## Project structure
 
@@ -24,11 +24,15 @@ Image-AI-Cloud-Infra/
 ├── modules/
 │   ├── network/        # VPC, subnets, routes, NACLs, NAT, endpoints, security group
 │   └── compute/        # EC2 instances and EBS volume
+├── tests/
+│   └── test_supply_chain.py  # guards the Terraform and provider pins
 ├── tf_templates/
 │   ├── userdata.sh     # EC2 bootstrap: Docker, SSM agent, backend and UI containers
 │   └── review-ssm-init.md
-├── main.tf             # provider, locals and module wiring
+├── main.tf             # Terraform and provider pins, provider, locals and module wiring
 ├── variables.tf        # root variables
+├── .terraform.lock.hcl # committed provider lock
+├── terraform_SHA256SUMS # checksums of the pinned Terraform release
 └── Dockerfile          # tooling image
 ```
 
