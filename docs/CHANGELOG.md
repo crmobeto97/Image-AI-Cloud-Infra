@@ -5,6 +5,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-15
+
 ### Security
 
 - Terraform supply-chain freeze after the HashiCorp CI incident of 2026-12-05 ([HCSEC-2026-64](https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-9-2026/78844); [SECURITY.md §5](SECURITY.md#5-terraform-supply-chain-freeze-hcsec-2026-64)): Terraform pinned to `= 1.17.2` and the AWS provider to `= 6.74.0`, both published before the incident.
