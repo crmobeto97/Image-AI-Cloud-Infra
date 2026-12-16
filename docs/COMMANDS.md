@@ -172,6 +172,12 @@ Run the supply-chain pins test (Python standard library only, no Terraform neede
 python3 -m unittest discover -s tests -v
 ```
 
+Or run it in a container when there is no local Python (the image has no git, so the "tracked by git" part of `test_lock_file_is_committed` is skipped).
+
+```bash
+docker run --rm -v "$PWD":/w:ro -w /w python:3.12-slim python -m unittest discover -s tests -v
+```
+
 Check the formatting of every Terraform file.
 
 ```bash
