@@ -15,7 +15,7 @@ Terraform configuration for the AWS infrastructure of Image-AI: network (VPC, su
 
 ## Tech stack
 
-Terraform (HashiCorp AWS provider) · AWS (VPC, EC2, EBS, NAT gateway, VPC endpoints, SSM) · Docker (tooling image with Terraform and the AWS CLI) · Bash (EC2 user data).
+Terraform 1.17.2 (HashiCorp AWS provider 6.74.0, exact pins during the [supply-chain freeze](docs/SECURITY.md#5-terraform-supply-chain-freeze-hcsec-2026-64)) · AWS (VPC, EC2, EBS, NAT gateway, VPC endpoints, SSM) · Docker (tooling image with Terraform and the AWS CLI) · Bash (EC2 user data).
 
 ## Project structure
 
@@ -24,11 +24,15 @@ Image-AI-Cloud-Infra/
 ├── modules/
 │   ├── network/        # VPC, subnets, routes, NACLs, NAT, endpoints, security group
 │   └── compute/        # EC2 instances and EBS volume
+├── tests/
+│   └── test_supply_chain.py  # guards the Terraform and provider pins
 ├── tf_templates/
 │   ├── userdata.sh     # EC2 bootstrap: Docker, SSM agent, backend and UI containers
 │   └── review-ssm-init.md
-├── main.tf             # provider, locals and module wiring
+├── main.tf             # Terraform and provider pins, provider, locals and module wiring
 ├── variables.tf        # root variables
+├── .terraform.lock.hcl # committed provider lock
+├── terraform_SHA256SUMS # checksums of the pinned Terraform release
 └── Dockerfile          # tooling image
 ```
 
@@ -42,7 +46,7 @@ Each environment is a Terraform workspace (`dev`, `qa`, `stg`, `prod`); its name
 
 ## Quick start
 
-1. Build the tooling image:
+1. Build the tooling image (the build downloads Terraform 1.17.2 and fails unless it matches `terraform_SHA256SUMS`):
 
    ```bash
    docker build . -t terraform-1
@@ -54,11 +58,11 @@ Each environment is a Terraform workspace (`dev`, `qa`, `stg`, `prod`); its name
    docker run -it --rm --name infra -v "$(pwd)":/home/realtime terraform-1 bash
    ```
 
-3. Inside the container:
+3. Inside the container. ⚠️ **Terraform supply-chain freeze** ([AGENTS.md §7.1](AGENTS.md#71-terraform-supply-chain-freeze)): always run `terraform init -lockfile=readonly`, so Terraform installs only the provider versions and hashes in the committed `.terraform.lock.hcl`; never add `-upgrade` nor delete or edit the lock without the owner's approval.
 
    ```bash
    cd /home/realtime
-   terraform init
+   terraform init -lockfile=readonly
    terraform workspace new dev
    terraform workspace select dev
    terraform plan -var-file=./vars/0-dev/terraform.tfvars

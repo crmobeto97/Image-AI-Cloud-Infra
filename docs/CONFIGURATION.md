@@ -23,7 +23,10 @@ Values come from an **untracked** variables file (for example `vars/0-dev/terraf
 |------|---------|
 | `variables.tf`, `modules/*/variables.tf` | Variable declarations |
 | `tf_templates/userdata.sh` | EC2 bootstrap; writes the UI `.env` with the instance's public IP |
-| `Dockerfile` | Tooling image (Terraform + AWS CLI) |
+| `Dockerfile` | Tooling image (Terraform + AWS CLI); `ARG TERRAFORM_VERSION` must match `terraform_SHA256SUMS` |
+| `terraform_SHA256SUMS` | Official SHA-256 checksums (linux `amd64`, `arm64`) of the pinned Terraform release, used by the `Dockerfile` and CI |
+| `main.tf` (`terraform` block) | `required_version` and `required_providers`, exact versions (`= x.y.z`) |
+| `.terraform.lock.hcl` | Committed provider lock; `init` runs with `-lockfile=readonly`. Never edit or regenerate it during the freeze ([AGENTS.md §7.1](../AGENTS.md#71-terraform-supply-chain-freeze)) |
 
 ## 3. Secrets
 
